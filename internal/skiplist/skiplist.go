@@ -32,9 +32,9 @@ type Level struct {
 type SkipList struct {
 	Head *Node 
 	height  int
-	length int // lenght of entries
+	length int // lenght of entries, how many nodes are there
 	mu sync.RWMutex
-	size int 
+	size int // how many bytes are entries 
 }
 
 func NewNode(level int , val entry.Entry) *Node{
@@ -122,4 +122,26 @@ func (sl *SkipList) Get(key []byte) (entry.Entry, bool){
 	}
 
 	return entry.Entry{}, false
+}
+
+func (sl *SkipList) List() []entry.Entry{
+	sl.mu.RLock() 
+	defer sl.mu.RUnlock()
+	
+	var entries []entry.Entry
+
+	curr := sl.Head.levels[0]
+	for curr.next != nil{
+		entries = append(entries, curr.next.Value)
+		curr = curr.next.levels[0]
+	}
+	return entries
+}
+
+func (sl *SkipList) Size() int {
+	return sl.size
+}
+
+func (sl *SkipList) Length() int {
+	return sl.length
 }

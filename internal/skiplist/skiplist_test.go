@@ -64,8 +64,8 @@ func TestGetReturnsNewestVersion(t *testing.T) {
 	if !found || got.Timestamp != 12 || string(got.Value) != "newest" {
 		t.Fatalf("got ts=%d value=%q found=%v, want ts=12 value=newest", got.Timestamp, got.Value, found)
 	}
-	if sl.length != 3 {
-		t.Fatalf("length = %d, want 3 (all versions kept)", sl.length)
+	if sl.Length() != 3 {
+		t.Fatalf("length = %d, want 3 (all versions kept)", sl.Length())
 	}
 }
 
@@ -107,8 +107,8 @@ func TestPutReplacesSameKeyAndTimestamp(t *testing.T) {
 	sl.Put(ent("cat", 5, "first"))
 	sl.Put(ent("cat", 5, "second"))
 
-	if sl.length != 1 {
-		t.Fatalf("length = %d, want 1", sl.length)
+	if sl.Length() != 1 {
+		t.Fatalf("length = %d, want 1", sl.Length())
 	}
 	got, _ := sl.Get([]byte("cat"))
 	if !bytes.Equal(got.Value, []byte("second")) {
@@ -121,8 +121,8 @@ func TestSizeTracksBytes(t *testing.T) {
 	sl.Put(ent("cat", 1, "meow")) // 17 + 3 + 4 = 24
 	sl.Put(ent("dog", 2, "woof")) // 17 + 3 + 4 = 24
 
-	if sl.size != 48 {
-		t.Fatalf("size = %d, want 48 bytes", sl.size)
+	if sl.Size() != 48 {
+		t.Fatalf("size = %d, want 48 bytes", sl.Size())
 	}
 }
 
@@ -144,7 +144,24 @@ func TestConcurrentPutGet(t *testing.T) {
 	}
 	wg.Wait()
 
-	if sl.length != 800 {
-		t.Fatalf("length = %d, want 800", sl.length)
+	if sl.Length() != 800 {
+		t.Fatalf("length = %d, want 800", sl.Length())
+	}
+}
+func TestListOK(t *testing.T) {
+	sl := NewSkiplist()
+	sl.Put(ent("dog", 1, "d"))
+	sl.Put(ent("apple", 2, "a"))
+	sl.Put(ent("cat", 3, "c"))
+
+	got := sl.List()
+	wantKeys := []string{"apple", "cat", "dog"}
+	if len(got) != len(wantKeys) {
+		t.Fatalf("len = %d, want %d", len(got), len(wantKeys))
+	}
+	for i, k := range wantKeys {
+		if string(got[i].Key) != k {
+			t.Fatalf("got[%d].Key = %q, want %q", i, got[i].Key, k)
+		}
 	}
 }
