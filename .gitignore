@@ -1,0 +1,30 @@
+# Binaries
+/bin/
+/el-lsm
+*.exe
+*.test
+*.out
+
+# Go
+vendor/
+go.work
+go.work.sum
+coverage.*
+*.prof
+
+# LSM runtime data
+/data/
+*.sst
+*.sst.tmp
+*.wal
+*.log
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Env / local
+.env
+.claude/settings.local.json
